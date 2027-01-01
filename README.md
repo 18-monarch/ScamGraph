@@ -17,22 +17,23 @@ ScamGraph is a CSE / Software Engineering project that helps authorised analysts
 
 Security and quality features include PBKDF2 password hashing, opaque expiring server-side sessions, HttpOnly session cookies, stable double-submit CSRF tokens, role-based access control, parameterised SQL and CSV formula-injection mitigation.
 
-## Quick start
+## Quick start — Windows
 
-### Windows
 1. Install Python 3.10 or newer.
-2. Extract or clone this repository.
-3. Double-click run.bat.
+2. Clone this repository.
+3. Run run.bat.
 4. Open http://127.0.0.1:8000.
 
-### macOS / Linux
+## Quick start — macOS / Linux
+
+    git clone https://github.com/18-monarch/ScamGraph.git
+    cd ScamGraph
     chmod +x run.sh
     ./run.sh
 
-### Manual setup
+Manual setup:
+
     python -m venv .venv
-    # Windows: .venv\Scripts\activate
-    # macOS/Linux: source .venv/bin/activate
     python -m pip install -e ".[dev]"
     SCAMGRAPH_SEED_DEMO=true python -m uvicorn app.main:app --reload
 
@@ -40,83 +41,41 @@ Open http://127.0.0.1:8000. Interactive API documentation is at http://127.0.0.1
 
 ## Local demo accounts
 
-The supplied run scripts set SCAMGRAPH_SEED_DEMO=true; demo users and incidents are inserted only when the database is empty.
+The run scripts seed fictional data only when the local database is empty.
 
 | Role | Email | Password |
 |---|---|---|
 | Analyst | analyst@scamgraph.local | Analyst@12345 |
-| Reporter | reporter@scamgraph.local | Reporter@12345 |
 
-These credentials are for local demonstrations only. Do not enable demo seeding in a hosted environment.
+The local demo analyst credentials are for local demonstration only. Hosted demo credentials must be unique and supplied using environment variables. Do not use the local demo password on a public deployment.
 
-## Configuration
+## Database configuration
 
-| Variable | Default | Purpose |
-|---|---|---|
-| SCAMGRAPH_DATABASE | ./data/scamgraph.db | SQLite database path |
-| SCAMGRAPH_SEED_DEMO | false | Seed synthetic sample data on first run |
-| SCAMGRAPH_COOKIE_SECURE | false | Set Secure cookie attribute; enable behind HTTPS |
-| SCAMGRAPH_SESSION_HOURS | 8 | Server-side session lifetime |
-
-Before any real deployment: disable demo seeding, use HTTPS and secure cookies, configure unique secrets and strong credentials, add rate limiting and institutional identity governance, back up data, and move to managed PostgreSQL. Do not put real victims' information into this academic prototype.
-
-## API overview
-
-| Method | Endpoint | Access | Purpose |
-|---|---|---|---|
-| GET | /api/health | Public | Health check |
-| GET | /api/auth/csrf | Public | Obtain stable CSRF token |
-| POST | /api/auth/register | Public + CSRF | Create reporter account |
-| POST | /api/auth/login | Public + CSRF | Sign in |
-| POST | /api/auth/logout | Authenticated + CSRF | Sign out |
-| GET | /api/auth/me | Authenticated | Current user |
-| POST | /api/incidents | Authenticated + CSRF | Submit incident |
-| GET | /api/incidents | Authenticated | List permitted incidents |
-| GET | /api/incidents/{id} | Owner / analyst | Incident detail |
-| POST | /api/incidents/{id}/review | Analyst/admin + CSRF | Review submitted report |
-| GET | /api/graph | Analyst/admin | Relationship graph |
-| GET | /api/graph/neighborhood/{id} | Analyst/admin | Bounded BFS neighbourhood |
-| GET | /api/analytics/summary | Analyst/admin | Summary counts |
-| GET | /api/audit | Analyst/admin | Audit history |
-| GET | /api/reports/export.csv | Analyst/admin | CSV export |
-
-Every state-changing /api/ request requires the X-CSRF-Token header to match the sg_csrf cookie. The token is intentionally stable across refreshes and tabs, and authenticated mutations also verify it against the server-side session record.
-
-## Graph model
-
-ScamGraph uses a bipartite graph:
-- **Incident nodes:** submitted reports.
-- **Indicator nodes:** canonicalised URLs, emails, UPI-like handles and phone identifiers.
-- **Contains edges:** an incident contains an indicator.
-- **Related edges:** two incidents share one or more exact canonical indicators.
-
-Each relationship includes the matching indicator evidence. The prototype deliberately uses exact matching. It does not infer identity from a shared IP, device, public Wi-Fi, recycled phone number or fuzzy similarity.
+- If SCAMGRAPH_DATABASE is unset, the app uses ./data/scamgraph.db (SQLite).
+- If SCAMGRAPH_DATABASE is a PostgreSQL URL, the app uses PostgreSQL through Psycopg 3.
+- Local SQLite is suitable for development and automated tests.
+- Hosted deployment must use a persistent PostgreSQL database; do not use SQLite on an ephemeral hosting filesystem.
 
 ## Tests
 
     python -m pytest
     python -m compileall -q app tests
 
-CI runs compilation and tests for pushes and pull requests. Tests cover health, demo seed data, stable CSRF behaviour, CSRF rejection, role permissions, report creation, graph evidence, analyst review and audit history.
+GitHub Actions runs compilation and the test suite on pushes and pull requests.
 
 ## Project documentation
 
-See the docs directory for the project charter, SRS, architecture, graph algorithm, UML diagram sources, Z-notation starter specification, test strategy, semester plan and threat model.
+See docs/ for the project charter, faculty-aligned SRS, architecture, graph algorithm, Z-notation starter specification, UML diagram sources, test strategy, threat model, semester plan and deployment guide.
 
 ## Known limitations
 
 1. Seed data is fictional.
 2. Exact indicator overlap does not prove ownership, intent or wrongdoing.
-3. Analyst accounts are prototype roles; production identity proofing is not implemented.
+3. Analyst accounts are provisioned by the project owner; public registration creates reporter accounts only.
 4. No government, bank, telecom, payment provider or law-enforcement integration exists.
-5. No automated decision should accuse, block or penalise a person.
-6. The current application is a local academic demonstration, not a production cybercrime case-management service.
+5. No automated decision should accuse, penalise or block a person.
+6. The hosted free-tier demonstration may sleep after inactivity and is not production SLA hosting.
 
 ## Licence
 
 MIT for the student project code unless the faculty or institution specifies another arrangement. Third-party names and marks remain the property of their respective owners.
-
-
-## Repository branches
-
-The maintained development branch is `main`. Set `main` as the repository default branch in GitHub Settings before inviting external contributors.
