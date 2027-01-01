@@ -1,5 +1,5 @@
 from __future__ import annotations
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 class RegisterRequest(BaseModel):
     name: str = Field(min_length=2, max_length=80)
@@ -35,10 +35,3 @@ class ReviewRequest(BaseModel):
     def valid_decision(cls, value: str) -> str:
         if value not in {"reviewed", "rejected"}: raise ValueError("Decision must be reviewed or rejected")
         return value
-
-class UserResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-    id: int
-    name: str
-    email: str
-    role: str
