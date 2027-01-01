@@ -31,3 +31,8 @@ def test_public_frontend_and_static_assets_are_served(tmp_path):
     assert 'id="mobile-logout"' in page.text
     assert '$("#mobile-logout").addEventListener("click", signOut)' in script.text
     assert ".mobile-logout{display:inline-flex}" in stylesheet.text
+    assert 'placeholder="analyst@scamgraph.demo"' in page.text
+    assert "New sign-ups are Reporter accounts" in page.text
+    assert "function resolveSubmitButton(event" in script.text
+    assert script.text.count("const button = resolveSubmitButton(event") == 4
+    assert 'resolveSubmitButton(event, \'button[name="decision"][value="reviewed"]\')' in script.text
