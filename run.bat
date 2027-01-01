@@ -12,4 +12,4 @@ if errorlevel 1 exit /b 1
 if not exist data mkdir data
 set SCAMGRAPH_SEED_DEMO=true
 set SCAMGRAPH_COOKIE_SECURE=false
-python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+python -m uvicorn vercel_app:app --reload --host 127.0.0.1 --port 8000
