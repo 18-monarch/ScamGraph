@@ -13,6 +13,14 @@ def login(client, headers, email="analyst@scamgraph.local", password="Analyst@12
     return client.post("/api/auth/login", json={"email": email, "password": password}, headers=headers)
 
 
+def register_reporter(client, headers, email="reporter@example.com"):
+    return client.post(
+        "/api/auth/register",
+        json={"name": "Test Reporter", "email": email, "password": "ReporterPass123"},
+        headers=headers,
+    )
+
+
 def test_health_and_stable_csrf(tmp_path):
     client, headers = make_client(tmp_path)
     assert client.get("/api/health").json()["status"] == "ok"
@@ -26,7 +34,8 @@ def test_login_and_role_permissions(tmp_path):
     assert login(client, headers).status_code == 200
     assert client.get("/api/graph").status_code == 200
     client2, headers2 = make_client(tmp_path / "other")
-    login(client2, headers2, "reporter@scamgraph.local", "Reporter@12345")
+    assert register_reporter(client2, headers2).status_code == 201
+    login(client2, headers2, "reporter@example.com", "ReporterPass123")
     assert client2.get("/api/graph").status_code == 403
 
 
@@ -47,7 +56,8 @@ def test_seeded_graph_has_shared_evidence(tmp_path):
 
 def test_reporter_can_submit_and_only_see_own_reports(tmp_path):
     client, headers = make_client(tmp_path)
-    login(client, headers, "reporter@scamgraph.local", "Reporter@12345")
+    assert register_reporter(client, headers).status_code == 201
+    login(client, headers, "reporter@example.com", "ReporterPass123")
     payload = {
         "title": "Suspicious delivery message",
         "description": "A message asks me to visit https://delivery-check.example/verify and call +919876543210.",
@@ -58,7 +68,7 @@ def test_reporter_can_submit_and_only_see_own_reports(tmp_path):
     created = client.post("/api/incidents", json=payload, headers=headers)
     assert created.status_code == 201
     assert created.json()["indicators"]
-    assert len(client.get("/api/incidents").json()["incidents"]) == 6
+    assert len(client.get("/api/incidents").json()["incidents"]) == 1
 
 
 def test_analyst_review_and_audit(tmp_path):
