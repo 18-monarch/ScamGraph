@@ -10,4 +10,4 @@ For a suspected vulnerability in the student project, contact the repository own
 Use only local environments, synthetic data and authorised targets. Never submit passwords, OTPs, full payment credentials or unnecessary personal data.
 
 ## Limitations
-The prototype does not provide production-grade identity proofing, rate limiting, managed secrets, high-availability storage or institutional investigation governance.
+The academic demo does not provide production-grade identity proofing, login rate limiting, high-availability guarantees, independently verified backup/restore, a formal security assessment or institutional investigation governance. Deployment secrets are stored in host-managed environment variables; database persistence is provided by Neon PostgreSQL.
