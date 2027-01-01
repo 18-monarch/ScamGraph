@@ -115,3 +115,8 @@ See the docs directory for the project charter, SRS, architecture, graph algorit
 ## Licence
 
 MIT for the student project code unless the faculty or institution specifies another arrangement. Third-party names and marks remain the property of their respective owners.
+
+
+## Repository branches
+
+The maintained development branch is `main`. Set `main` as the repository default branch in GitHub Settings before inviting external contributors.
