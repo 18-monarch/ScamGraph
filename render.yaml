@@ -15,4 +15,10 @@ services:
       - key: SCAMGRAPH_COOKIE_SECURE
         value: "true"
       - key: SCAMGRAPH_SEED_DEMO
-        value: "false"
+        value: "true"
+      - key: SCAMGRAPH_DEMO_ANALYST_EMAIL
+        value: "analyst@scamgraph.demo"
+      - key: SCAMGRAPH_DEMO_ANALYST_PASSWORD
+        sync: false
+      - key: SCAMGRAPH_SESSION_HOURS
+        value: "8"
