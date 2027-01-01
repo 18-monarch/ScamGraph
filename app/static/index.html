@@ -1,28 +1,239 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827"><title>ScamGraph | Fraud Intelligence</title>
-<link rel="stylesheet" href="/static/styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080c12">
+  <meta name="description" content="ScamGraph is an explainable, evidence-first digital fraud intelligence workspace.">
+  <title>ScamGraph — Intelligence, connected.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
 </head>
 <body>
-<header class="topbar"><a class="brand" href="/"><span class="mark">SG</span><span>Scam<span class="accent">Graph</span><small>FRAUD INTELLIGENCE WORKSPACE</small></span></a><div class="top-right"><span id="health" class="health">Connecting…</span><span id="user" class="user hidden"></span><button id="logout" class="btn quiet hidden">Sign out</button></div></header>
-<main>
-<section id="auth" class="auth">
-<div class="hero"><p class="eyebrow">EXPLAINABLE DIGITAL FRAUD INTELLIGENCE</p><h1>See the links<br>behind <em>the reports.</em></h1><p class="muted">Connect suspicious indicators across incidents. Explore evidence-backed relationships and give analysts a clearer starting point for investigation.</p><div class="chips"><span>Graph analysis</span><span>Human review</span><span>Evidence-first</span></div><p class="notice">A shared indicator is an investigative lead, not proof of wrongdoing.</p></div>
-<div class="card auth-card"><div class="tabs"><button class="tab active" data-tab="login">Sign in</button><button class="tab" data-tab="register">Create account</button></div>
-<form id="login-form"><label>Email</label><input id="login-email" type="email" required placeholder="you@example.com"><label>Password</label><input id="login-password" type="password" required placeholder="Your password"><button class="btn primary full">Enter workspace →</button><p id="login-msg" class="msg"></p></form>
-<form id="register-form" class="hidden"><label>Name</label><input id="reg-name" required minlength="2"><label>Email</label><input id="reg-email" type="email" required><label>Password (10+ characters)</label><input id="reg-password" type="password" minlength="10" required><button class="btn primary full">Create reporter account →</button><p id="reg-msg" class="msg"></p></form>
-<div class="demo"><b>Academic demonstration</b><br>Reporter accounts can be created using the Create account tab. Analyst access is provisioned by the project owner. Use synthetic/example-only information; do not submit real victim data, passwords or OTPs.</div></div>
-</section>
-<section id="workspace" class="hidden">
-<div class="heading"><div><p class="eyebrow">INVESTIGATION OVERVIEW</p><h1>Welcome, <span id="welcome"></span>.</h1><p class="muted">Review reports and explore documented indicator relationships.</p></div><span id="role" class="role"></span></div>
-<div id="stats" class="stats"><article class="card"><span>Total incidents</span><strong id="s-total">—</strong></article><article class="card"><span>Submitted</span><strong id="s-pending">—</strong></article><article class="card"><span>Unique indicators</span><strong id="s-indicators">—</strong></article><article class="card"><span>Shared indicators</span><strong id="s-shared">—</strong></article></div>
-<div class="grid"><section class="card"><div class="section-head"><div><p class="eyebrow">RELATIONSHIP EXPLORER</p><h2>Incident network</h2></div><button id="refresh" class="btn secondary">Refresh</button></div><div id="graph" class="graph">Loading graph…</div><p class="notice">Connections reflect exact shared indicators and require human review.</p></section>
-<section class="card"><div class="section-head"><div><p class="eyebrow">CASE REGISTER</p><h2>Incident reports</h2></div><button id="new-report" class="btn primary hidden">+ New report</button></div><input id="search" placeholder="Search incidents or indicators…"><div id="incidents" class="incidents">Loading…</div></section></div>
-<section id="report-panel" class="card hidden"><div class="section-head"><div><p class="eyebrow">NEW INCIDENT</p><h2>Report suspicious activity</h2></div><button id="close-report" class="btn quiet">Close</button></div><form id="report-form" class="form-grid"><div class="wide"><label>Report title</label><input id="r-title" required minlength="5" maxlength="140"></div><div><label>Category</label><select id="r-category"><option>phishing</option><option>payment_request</option><option>impersonation</option><option>investment</option><option>other</option></select></div><div><label>Source</label><select id="r-source"><option>sms</option><option>messaging</option><option>email</option><option>phone</option><option>social</option><option>web</option><option>other</option></select></div><div class="wide"><label>Description</label><textarea id="r-description" required minlength="10" maxlength="5000" rows="4" placeholder="Describe what happened. Never include passwords or OTPs."></textarea></div><div class="wide"><button class="btn primary">Submit report</button><span id="report-msg" class="msg"></span></div></form></section>
-<section id="detail" class="card hidden"><div class="section-head"><h2 id="detail-title">Incident</h2><button id="close-detail" class="btn quiet">Close</button></div><div id="detail-body"></div><form id="review-form" class="hidden"><label>Review note</label><textarea id="review-note" rows="2" maxlength="1000"></textarea><button class="btn primary" value="reviewed" name="decision">Mark reviewed</button> <button class="btn danger" value="rejected" name="decision">Reject report</button></form></section>
-<p class="footer">Academic prototype · Synthetic demo data · No official cybercrime database integration · No automated guilt determination.</p>
-</section>
-</main><div id="toast" class="toast" role="status"></div><script src="/static/app.js" defer></script>
-</body></html>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <section id="auth" class="auth-scene">
+    <header class="public-header">
+      <a class="brand" href="/" aria-label="ScamGraph home">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span class="brand-word">scam<span>graph</span><small>INTELLIGENCE, CONNECTED.</small></span>
+      </a>
+      <div class="public-status"><span class="status-pulse"></span><span id="health">SYSTEM CHECK</span><span class="status-divider"></span><span>ACADEMIC DEMO</span></div>
+    </header>
+
+    <main class="auth-layout">
+      <section class="auth-story">
+        <div class="eyebrow"><span class="eyebrow-line"></span> EXPLAINABLE DIGITAL FRAUD INTELLIGENCE</div>
+        <h1>Every signal<br>leaves a <em>trace.</em></h1>
+        <p class="story-copy">Turn disconnected incident reports into a clearer picture. Follow exact shared indicators, inspect the evidence, and keep every conclusion in human hands.</p>
+
+        <div class="story-art" aria-label="Illustration of linked incidents and indicators">
+          <div class="art-grid"></div>
+          <div class="art-kicker"><span class="live-dot"></span> RELATIONSHIP MAP <span class="art-kicker-right">ILLUSTRATIVE</span></div>
+          <svg class="hero-network" viewBox="0 0 620 270" role="img" aria-label="Illustrative graph connecting incident reports through shared digital indicators">
+            <defs>
+              <linearGradient id="edgeGlow" x1="0" x2="1"><stop offset="0" stop-color="#6be2d1" stop-opacity=".12"/><stop offset=".55" stop-color="#6be2d1" stop-opacity=".9"/><stop offset="1" stop-color="#e6b66e" stop-opacity=".45"/></linearGradient>
+              <radialGradient id="nodeGlow"><stop offset="0" stop-color="#65dfd0" stop-opacity=".23"/><stop offset="1" stop-color="#65dfd0" stop-opacity="0"/></radialGradient>
+            </defs>
+            <g class="hero-edges" fill="none" stroke="url(#edgeGlow)" stroke-width="1.35">
+              <path d="M98 58 C205 58 208 110 300 110 S418 65 520 65"/>
+              <path d="M98 58 C190 95 205 202 300 205 S425 164 520 164"/>
+              <path d="M98 132 C190 132 211 110 300 110 S410 164 520 164"/>
+              <path d="M98 205 C195 205 218 110 300 110 S425 65 520 65"/>
+              <path d="M98 205 C205 205 212 205 300 205 S420 240 520 240"/>
+              <path d="M300 110 C390 110 419 164 520 164" stroke-dasharray="4 7" opacity=".45"/>
+            </g>
+            <g class="hero-node incident-node">
+              <circle cx="98" cy="58" r="25" fill="url(#nodeGlow)"/><circle cx="98" cy="58" r="7"/><text x="120" y="62">CASE 014</text>
+              <circle cx="98" cy="132" r="25" fill="url(#nodeGlow)"/><circle cx="98" cy="132" r="7"/><text x="120" y="136">CASE 018</text>
+              <circle cx="98" cy="205" r="25" fill="url(#nodeGlow)"/><circle cx="98" cy="205" r="7"/><text x="120" y="209">CASE 021</text>
+            </g>
+            <g class="hero-node indicator-node">
+              <circle cx="300" cy="110" r="27" fill="url(#nodeGlow)"/><circle cx="300" cy="110" r="8"/><text x="300" y="84" text-anchor="middle">URL</text>
+              <circle cx="300" cy="205" r="27" fill="url(#nodeGlow)"/><circle cx="300" cy="205" r="8"/><text x="300" y="235" text-anchor="middle">PHONE</text>
+            </g>
+            <g class="hero-node amber-node">
+              <circle cx="520" cy="65" r="25" fill="url(#nodeGlow)"/><circle cx="520" cy="65" r="7"/><text x="540" y="69">SHARED SIGNAL</text>
+              <circle cx="520" cy="164" r="25" fill="url(#nodeGlow)"/><circle cx="520" cy="164" r="7"/><text x="540" y="168">EMAIL</text>
+              <circle cx="520" cy="240" r="25" fill="url(#nodeGlow)"/><circle cx="520" cy="240" r="7"/><text x="540" y="244">HANDLE</text>
+            </g>
+          </svg>
+          <div class="art-legend"><span><i class="legend-case"></i> INCIDENT</span><span><i class="legend-indicator"></i> INDICATOR</span><span><i class="legend-link"></i> EXACT MATCH</span></div>
+        </div>
+
+        <div class="story-principles">
+          <div><span class="principle-index">01</span><span>Evidence first</span></div>
+          <div><span class="principle-index">02</span><span>Explainable links</span></div>
+          <div><span class="principle-index">03</span><span>Human decisions</span></div>
+        </div>
+      </section>
+
+      <section class="auth-panel-wrap">
+        <div class="auth-panel-top"><span>SECURE WORKSPACE ACCESS</span><span class="mono">SG / 01</span></div>
+        <div class="auth-panel">
+          <div class="auth-panel-heading">
+            <div class="auth-emblem"><span></span><span></span><span></span><span></span></div>
+            <p class="eyebrow">WELCOME TO SCAMGRAPH</p>
+            <h2 id="auth-heading">Enter the<br><em>intelligence room.</em></h2>
+            <p id="auth-subheading">Sign in to review reports and explore evidence-backed connections.</p>
+          </div>
+          <div class="auth-tabs" role="tablist" aria-label="Account access">
+            <button class="auth-tab active" type="button" data-tab="login" role="tab" aria-selected="true">Sign in</button>
+            <button class="auth-tab" type="button" data-tab="register" role="tab" aria-selected="false">Create account</button>
+          </div>
+          <form id="login-form" class="auth-form">
+            <label for="login-email">Email address</label>
+            <input id="login-email" type="email" autocomplete="username" placeholder="name@organisation.com" required>
+            <div class="field-label-row"><label for="login-password">Password</label></div>
+            <input id="login-password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+            <button class="button button-primary auth-submit" type="submit"><span>Open workspace</span><span class="button-arrow">↗</span></button>
+            <p id="login-msg" class="form-message" role="status"></p>
+          </form>
+          <form id="register-form" class="auth-form hidden">
+            <label for="reg-name">Your name</label>
+            <input id="reg-name" autocomplete="name" placeholder="How should we address you?" minlength="2" maxlength="80" required>
+            <label for="reg-email">Email address</label>
+            <input id="reg-email" type="email" autocomplete="email" placeholder="name@example.com" required>
+            <label for="reg-password">Create password <span class="label-hint">10 characters minimum</span></label>
+            <input id="reg-password" type="password" autocomplete="new-password" placeholder="Choose a strong password" minlength="10" maxlength="128" required>
+            <button class="button button-primary auth-submit" type="submit"><span>Create reporter account</span><span class="button-arrow">↗</span></button>
+            <p id="reg-msg" class="form-message" role="status"></p>
+          </form>
+          <div class="auth-footnote"><span class="lock-mark">⌑</span><span>Access is session-protected. Analyst accounts are provisioned by the project owner.</span></div>
+        </div>
+        <div class="auth-panel-bottom"><span>DESIGNED FOR CLARITY. BUILT FOR REVIEW.</span><span>V1.0 / ACADEMIC PROTOTYPE</span></div>
+      </section>
+    </main>
+    <footer class="public-footer"><span>SCAMGRAPH <span class="footer-cross">✳</span> DIGITAL FRAUD INTELLIGENCE</span><span>A shared indicator is a lead—not a verdict.</span></footer>
+  </section>
+
+  <div id="workspace" class="workspace-shell hidden">
+    <aside class="sidebar">
+      <a class="brand sidebar-brand" href="#" aria-label="ScamGraph overview" data-view-link="overview">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span class="brand-word">scam<span>graph</span><small>INTELLIGENCE PLATFORM</small></span>
+      </a>
+      <div class="sidebar-section-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button type="button" class="nav-item active" data-view="overview"><span class="nav-icon">⌂</span><span>Overview</span><span class="nav-current"></span></button>
+        <button type="button" class="nav-item" data-view="investigations"><span class="nav-icon">▤</span><span id="investigations-nav-label">Investigations</span><span class="nav-count" id="nav-case-count">—</span></button>
+        <button type="button" class="nav-item analyst-nav" data-view="network"><span class="nav-icon">⌘</span><span>Relationship map</span></button>
+        <button type="button" class="nav-item analyst-nav" data-view="activity"><span class="nav-icon">◷</span><span>Audit activity</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-safety"><span class="safety-icon">✳</span><div><b>Evidence, not assumptions.</b><p>Shared indicators are leads for human review, never proof of wrongdoing.</p></div></div>
+        <div class="sidebar-profile">
+          <div class="avatar" id="profile-avatar">SG</div>
+          <div class="profile-copy"><b id="profile-name">Workspace user</b><span id="profile-role">REPORTER</span></div>
+          <button type="button" id="logout" class="icon-button logout-button" aria-label="Sign out" title="Sign out">↗</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="workspace-main">
+      <header class="workspace-topbar">
+        <div class="breadcrumb"><span>SCAMGRAPH</span><span class="breadcrumb-slash">/</span><b id="breadcrumb-current">Overview</b></div>
+        <div class="topbar-right"><span class="topbar-live"><i></i><span id="workspace-health">SYSTEM OPERATIONAL</span></span><span class="topbar-separator"></span><span class="topbar-date" id="workspace-date"></span></div>
+      </header>
+
+      <main class="workspace-content">
+        <section class="view-panel" data-view-panel="overview">
+          <div class="page-heading">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span><span id="overview-kicker">INTELLIGENCE / OVERVIEW</span></div><h1 id="welcome-heading">See the signal.<br><em>Follow the evidence.</em></h1><p id="overview-description" class="page-subtitle">A live view of reported incidents, shared indicators and analyst review.</p></div>
+            <div class="heading-actions analyst-only"><span class="data-stamp"><i></i> SYNTHETIC DEMO DATA</span><button id="refresh" class="button button-quiet"><span class="refresh-icon">↻</span> Refresh data</button></div>
+            <div class="heading-actions reporter-only hidden"><button id="new-report" class="button button-primary"><span>＋</span> Submit a report</button></div>
+          </div>
+
+          <div id="analyst-overview" class="analyst-only">
+            <div class="metrics-grid">
+              <article class="metric-card metric-primary"><div class="metric-top"><span class="metric-label">TOTAL INCIDENTS</span><span class="metric-glyph">▤</span></div><div class="metric-value" id="s-total">—</div><div class="metric-bottom"><span class="metric-note">Reports in the workspace</span><span class="metric-index">01 / 04</span></div></article>
+              <article class="metric-card"><div class="metric-top"><span class="metric-label">AWAITING REVIEW</span><span class="metric-glyph amber">◷</span></div><div class="metric-value" id="s-pending">—</div><div class="metric-bottom"><span class="metric-note">Require analyst attention</span><span class="metric-index">02 / 04</span></div></article>
+              <article class="metric-card"><div class="metric-top"><span class="metric-label">UNIQUE INDICATORS</span><span class="metric-glyph blue">⌘</span></div><div class="metric-value" id="s-indicators">—</div><div class="metric-bottom"><span class="metric-note">Normalised evidence points</span><span class="metric-index">03 / 04</span></div></article>
+              <article class="metric-card"><div class="metric-top"><span class="metric-label">SHARED INDICATORS</span><span class="metric-glyph green">⟷</span></div><div class="metric-value" id="s-shared">—</div><div class="metric-bottom"><span class="metric-note">Across multiple incidents</span><span class="metric-index">04 / 04</span></div></article>
+            </div>
+          </div>
+
+          <div id="reporter-overview" class="reporter-welcome hidden">
+            <div class="reporter-welcome-copy"><span class="mini-label">REPORTER PORTAL</span><h2>Your reports.<br><em>Your contribution.</em></h2><p>Share a suspicious digital interaction with a clear description. Your reports stay scoped to your account and can be reviewed by an authorised analyst.</p></div>
+            <button id="new-report-hero" type="button" class="button button-primary">Submit an incident <span class="button-arrow">↗</span></button>
+          </div>
+
+          <div class="overview-grid analyst-only">
+            <section class="panel graph-panel">
+              <div class="panel-heading"><div><div class="eyebrow">NETWORK INTELLIGENCE</div><h2>Relationship map</h2><p>Exact shared indicators connecting submitted incidents.</p></div><button type="button" class="text-action" data-view="network">Explore map <span>↗</span></button></div>
+              <div class="graph-toolbar"><div class="graph-legend"><span><i class="legend-case"></i> INCIDENT</span><span><i class="legend-indicator"></i> INDICATOR</span><span><i class="legend-relationship"></i> SHARED</span></div><span id="graph-summary" class="graph-summary">—</span></div>
+              <div id="graph" class="graph-canvas"><div class="loading-state">Mapping evidence relationships…</div></div>
+              <div class="graph-footnote"><span class="footnote-mark">i</span> Connections show exact indicator overlap. They do not establish common ownership or wrongdoing.</div>
+            </section>
+            <section class="panel signal-panel">
+              <div class="panel-heading compact"><div><div class="eyebrow">REPEATING EVIDENCE</div><h2>Shared signals</h2></div><span class="panel-number" id="shared-signal-count">00</span></div>
+              <p class="panel-intro">Indicators appearing in more than one report.</p>
+              <div id="shared-signals" class="shared-signal-list"><div class="empty-inline">No shared signals yet.</div></div>
+              <div class="signal-panel-bottom"><span class="signal-caption">INDICATOR OVERLAP</span><span class="signal-caption">HUMAN REVIEW REQUIRED</span></div>
+            </section>
+          </div>
+
+          <section class="panel case-panel">
+            <div class="panel-heading case-heading"><div><div class="eyebrow" id="case-panel-eyebrow">LATEST INTAKE</div><h2 id="case-panel-title">Recent investigations</h2><p id="case-panel-description">The latest incident reports entering the workspace.</p></div><button type="button" class="text-action" data-view="investigations">View all <span>↗</span></button></div>
+            <div class="table-scroll"><table class="case-table"><thead><tr><th>INCIDENT</th><th>INDICATORS</th><th>CHANNEL</th><th>REPORTED</th><th>STATUS</th><th></th></tr></thead><tbody id="recent-incidents"><tr><td colspan="6" class="table-loading">Loading incident register…</td></tr></tbody></table></div>
+            <div id="recent-empty" class="empty-state hidden"><span class="empty-symbol">⌁</span><b>No reports in the register</b><p>New incidents will appear here after submission.</p></div>
+          </section>
+        </section>
+
+        <section class="view-panel hidden" data-view-panel="investigations">
+          <div class="page-heading compact-page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> CASE REGISTER / INTAKE</div><h1 id="investigations-heading">Incident <em>register.</em></h1><p class="page-subtitle" id="investigations-subtitle">A structured view of submitted reports and their evidence.</p></div><div class="heading-actions"><button id="export-csv" class="button button-outline analyst-only"><span>↓</span> Export CSV</button><button id="new-report-list" class="button button-primary reporter-only hidden">＋ Submit a report</button></div></div>
+          <section class="panel register-panel">
+            <div class="register-toolbar"><div class="filter-tabs" role="group" aria-label="Filter incidents"><button class="filter-tab active" data-filter="all">All reports <span id="filter-all-count">—</span></button><button class="filter-tab" data-filter="submitted">Awaiting review <span id="filter-submitted-count">—</span></button><button class="filter-tab" data-filter="reviewed">Reviewed <span id="filter-reviewed-count">—</span></button><button class="filter-tab" data-filter="rejected">Rejected <span id="filter-rejected-count">—</span></button></div><div class="search-wrap"><span>⌕</span><input id="search" type="search" placeholder="Search reports or indicators…" aria-label="Search reports"></div></div>
+            <div class="table-scroll"><table class="case-table register-table"><thead><tr><th>INCIDENT</th><th>INDICATORS</th><th>CHANNEL</th><th>REPORTED</th><th>STATUS</th><th></th></tr></thead><tbody id="all-incidents"><tr><td colspan="6" class="table-loading">Loading incident register…</td></tr></tbody></table></div>
+            <div id="register-empty" class="empty-state hidden"><span class="empty-symbol">⌁</span><b>No matching reports</b><p>Try another search or filter.</p></div>
+            <div class="table-bottom"><span id="register-count">Showing — reports</span><span>PRIVATE CASE DATA <i class="mini-green-dot"></i></span></div>
+          </section>
+        </section>
+
+        <section class="view-panel hidden" data-view-panel="network">
+          <div class="page-heading compact-page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> GRAPH INTELLIGENCE / EXACT MATCHES</div><h1>Follow the <em>connections.</em></h1><p class="page-subtitle">Explore the incident–indicator network and inspect the evidence behind each relationship.</p></div><div class="heading-actions"><span class="data-stamp"><i></i> EVIDENCE GRAPH</span></div></div>
+          <section class="panel network-full-panel"><div class="panel-heading"><div><div class="eyebrow">INCIDENT ↔ INDICATOR GRAPH</div><h2>Relationship explorer</h2><p>Select an incident node to inspect its report. Select an indicator to see where it appears.</p></div><div class="network-total" id="network-total">— NODES</div></div><div class="graph-toolbar"><div class="graph-legend"><span><i class="legend-case"></i> INCIDENT</span><span><i class="legend-indicator"></i> INDICATOR</span><span><i class="legend-relationship"></i> SHARED</span></div><span id="network-summary" class="graph-summary">—</span></div><div id="network-graph" class="graph-canvas graph-canvas-large"><div class="loading-state">Loading relationship map…</div></div><div class="graph-footnote"><span class="footnote-mark">i</span> Exact overlap is a lead for investigation, not proof of identity, control or fraud.</div></section>
+          <section class="panel network-evidence-panel"><div class="panel-heading compact"><div><div class="eyebrow">EVIDENCE INDEX</div><h2>Repeated indicators</h2><p>Shared values and the number of reports in which they appear.</p></div></div><div id="network-evidence" class="evidence-grid"><div class="empty-inline">No repeated indicators found.</div></div></section>
+        </section>
+
+        <section class="view-panel hidden" data-view-panel="activity">
+          <div class="page-heading compact-page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> GOVERNANCE / TRACEABILITY</div><h1>Audit <em>activity.</em></h1><p class="page-subtitle">A chronological record of analyst actions and incident events.</p></div><span class="data-stamp"><i></i> IMMUTABLE-STYLE EVENT LOG</span></div>
+          <section class="panel activity-panel"><div class="panel-heading"><div><div class="eyebrow">WORKSPACE EVENT STREAM</div><h2>Recent activity</h2><p>Recorded actions provide context for the investigation workflow.</p></div><span id="audit-count" class="panel-number">00</span></div><div id="audit-list" class="audit-list"><div class="loading-state">Loading audit activity…</div></div></section>
+        </section>
+      </main>
+
+      <footer class="workspace-footer"><span>SCAMGRAPH <i>✳</i> EXPLAINABLE DIGITAL FRAUD INTELLIGENCE</span><span>ACADEMIC PROTOTYPE · SYNTHETIC DATA ONLY</span></footer>
+    </div>
+  </div>
+
+  <div id="report-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+    <div class="modal-card report-modal-card">
+      <div class="modal-top"><div><div class="eyebrow">NEW INTAKE / REPORTER PORTAL</div><h2 id="report-modal-title">Submit an <em>incident.</em></h2><p>Share what happened. Avoid passwords, OTPs and sensitive personal data.</p></div><button type="button" id="close-report" class="modal-close" aria-label="Close report form">×</button></div>
+      <form id="report-form" class="report-form">
+        <label for="r-title">Incident title</label><input id="r-title" placeholder="e.g. Suspicious parcel delivery message" required minlength="5" maxlength="140">
+        <div class="form-two-col"><div><label for="r-category">Category</label><select id="r-category"><option value="phishing">Phishing</option><option value="payment_request">Payment request</option><option value="impersonation">Impersonation</option><option value="investment">Investment</option><option value="other">Other</option></select></div><div><label for="r-source">Where did it happen?</label><select id="r-source"><option value="sms">SMS</option><option value="messaging">Messaging app</option><option value="email">Email</option><option value="phone">Phone call</option><option value="social">Social media</option><option value="web">Website</option><option value="other">Other</option></select></div></div>
+        <label for="r-description">What happened?</label><textarea id="r-description" required minlength="10" maxlength="5000" rows="5" placeholder="Describe the message, interaction or request. Include visible links or contact details only when safe to do so."></textarea>
+        <div class="report-caution"><span>i</span><p>ScamGraph uses exact shared indicators to surface possible relationships. A match is not proof that two reports involve the same person.</p></div>
+        <div class="modal-actions"><p id="report-msg" class="form-message" role="status"></p><button class="button button-primary" type="submit">Submit report <span class="button-arrow">↗</span></button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="incident-drawer" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <aside class="incident-drawer">
+      <div class="drawer-top"><div><div class="eyebrow">INCIDENT RECORD / DETAIL VIEW</div><h2 id="detail-title">Case detail</h2></div><button type="button" id="close-detail" class="modal-close" aria-label="Close incident detail">×</button></div>
+      <div id="detail-body" class="drawer-body"></div>
+      <form id="review-form" class="review-form hidden">
+        <div class="eyebrow">ANALYST DECISION</div><label for="review-note">Review note</label><textarea id="review-note" rows="3" maxlength="1000" placeholder="Record the basis for your review…"></textarea>
+        <div class="review-actions"><button class="button button-outline" type="submit" name="decision" value="rejected">Reject report</button><button class="button button-primary" type="submit" name="decision" value="reviewed">Mark reviewed <span>↗</span></button></div>
+      </form>
+    </aside>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
