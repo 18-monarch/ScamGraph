@@ -124,7 +124,7 @@ CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_events(created_at DESC);
 
 
 class Database:
-    def __init__(self, path: str | Path):
+    def __init__(self, path: str | Path, *, initialize_schema: bool = True):
         self.path = str(path)
         self.is_postgres = self.path.startswith(("postgresql://", "postgres://"))
         self._uri = not self.is_postgres and self.path == ":memory:"
@@ -135,13 +135,14 @@ class Database:
                 f"file:scamgraph_{id(self)}?mode=memory&cache=shared" if self._uri else self.path
             )
             self._keeper = self.connect() if self._uri else None
-        with self.connection() as conn:
-            if self.is_postgres:
-                for statement in POSTGRES_SCHEMA.split(";"):
-                    if statement.strip():
-                        conn.execute(statement)
-            else:
-                conn.executescript(SQLITE_SCHEMA)
+        if initialize_schema:
+            with self.connection() as conn:
+                if self.is_postgres:
+                    for statement in POSTGRES_SCHEMA.split(";"):
+                        if statement.strip():
+                            conn.execute(statement)
+                else:
+                    conn.executescript(SQLITE_SCHEMA)
 
     def connect(self):
         if self.is_postgres:
