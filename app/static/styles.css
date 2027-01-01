@@ -225,8 +225,8 @@ background-size:auto,34px 34px,34px 34px,auto}
 .signal-panel{padding:18px 17px 13px;display:flex;flex-direction:column;min-width:0}
 .panel-intro{margin:8px 0 11px;color:#78898d;font-size:9px}
 .shared-signal-list{display:grid;gap:0}
-.signal-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid rgba(161,184,201,.09)}
-.signal-item:first-child{border-top:1px solid rgba(161,184,201,.09)}
+.signal-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 0;border:0;border-bottom:1px solid rgba(161,184,201,.09);background:transparent;text-align:left;font:inherit;cursor:pointer;transition:background .18s}
+.signal-item:first-child{border-top:1px solid rgba(161,184,201,.09)}.signal-item:hover{background:rgba(116,223,208,.035)}
 .signal-info{min-width:0}
 .signal-type{display:block;color:var(--amber);font:500 7px var(--mono);letter-spacing:.13em;text-transform:uppercase;margin-bottom:3px}
 .signal-value{display:block;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c8d6d0;font-size:10px}
@@ -284,7 +284,7 @@ background-size:auto,34px 34px,34px 34px,auto}
 .graph-canvas-large{height:min(56vh,540px);min-height:360px;margin-top:7px}
 .network-evidence-panel{padding:18px 19px;margin-top:13px}
 .evidence-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
-.evidence-card{border:1px solid rgba(161,184,201,.12);border-radius:5px;padding:12px;background:rgba(7,14,20,.3)}
+.evidence-card{width:100%;border:1px solid rgba(161,184,201,.12);border-radius:5px;padding:12px;background:rgba(7,14,20,.3);color:inherit;text-align:left;font:inherit;cursor:pointer;transition:border-color .18s,background .18s}.evidence-card:hover{border-color:rgba(116,223,208,.32);background:rgba(116,223,208,.035)}
 .evidence-card .signal-type{margin-bottom:5px}
 .evidence-card strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d5e1dc;font:500 11px var(--mono)}
 .evidence-card small{display:block;margin-top:7px;color:#74888a;font-size:8px}
