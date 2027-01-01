@@ -1,0 +1,6 @@
+stateDiagram-v2
+  [*] --> Submitted
+  Submitted --> Reviewed: analyst accepts report
+  Submitted --> Rejected: analyst rejects report
+  Reviewed --> [*]
+  Rejected --> [*]

@@ -1,0 +1,43 @@
+classDiagram
+  class User {
+    +int id
+    +string name
+    +string email
+    +string role
+  }
+  class Session {
+    +string token_hash
+    +int user_id
+    +string csrf_hash
+    +datetime expires_at
+  }
+  class Incident {
+    +int id
+    +string title
+    +string description
+    +string status
+    +int reporter_id
+    +int analyst_id
+  }
+  class Indicator {
+    +int id
+    +string kind
+    +string normalized_value
+  }
+  class IncidentIndicator {
+    +int incident_id
+    +int indicator_id
+    +string source
+  }
+  class AuditEvent {
+    +int id
+    +int actor_id
+    +int incident_id
+    +string action
+  }
+  User "1" --> "many" Session
+  User "1" --> "many" Incident : reports
+  User "1" --> "many" Incident : reviews
+  Incident "1" --> "many" IncidentIndicator
+  Indicator "1" --> "many" IncidentIndicator
+  User "1" --> "many" AuditEvent

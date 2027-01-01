@@ -1,0 +1,11 @@
+flowchart LR
+  Reporter([Reporter]) --> UC1((Register / Sign in))
+  Reporter --> UC2((Submit incident))
+  Reporter --> UC3((View own reports))
+  Analyst([Analyst]) --> UC4((Review reports))
+  Analyst --> UC5((Explore relationship graph))
+  Analyst --> UC6((View audit and analytics))
+  Analyst --> UC7((Export report))
+  UC2 --> Extract[Extract and normalise indicators]
+  Extract --> Graph[Build incident-indicator graph]
+  UC5 --> Graph

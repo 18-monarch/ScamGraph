@@ -1,0 +1,12 @@
+flowchart TD
+  A([Start]) --> B[Reporter signs in]
+  B --> C[Enter incident details]
+  C --> D{Valid fields?}
+  D -- No --> C
+  D -- Yes --> E[Extract and normalise indicators]
+  E --> F{At least one valid indicator?}
+  F -- No --> C
+  F -- Yes --> G[Persist incident and associations]
+  G --> H[Write audit event]
+  H --> I[Show confirmation]
+  I --> J([End])

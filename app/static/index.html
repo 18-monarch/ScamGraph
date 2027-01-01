@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>ScamGraph | Fraud Intelligence</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="/"><span class="mark">SG</span><span>Scam<span class="accent">Graph</span><small>FRAUD INTELLIGENCE WORKSPACE</small></span></a><div class="top-right"><span id="health" class="health">Connecting…</span><span id="user" class="user hidden"></span><button id="logout" class="btn quiet hidden">Sign out</button></div></header>
+<main>
+<section id="auth" class="auth">
+<div class="hero"><p class="eyebrow">EXPLAINABLE DIGITAL FRAUD INTELLIGENCE</p><h1>See the links<br>behind <em>the reports.</em></h1><p class="muted">Connect suspicious indicators across incidents. Explore evidence-backed relationships and give analysts a clearer starting point for investigation.</p><div class="chips"><span>Graph analysis</span><span>Human review</span><span>Evidence-first</span></div><p class="notice">A shared indicator is an investigative lead, not proof of wrongdoing.</p></div>
+<div class="card auth-card"><div class="tabs"><button class="tab active" data-tab="login">Sign in</button><button class="tab" data-tab="register">Create account</button></div>
+<form id="login-form"><label>Email</label><input id="login-email" type="email" required placeholder="you@example.com"><label>Password</label><input id="login-password" type="password" required placeholder="Your password"><button class="btn primary full">Enter workspace →</button><p id="login-msg" class="msg"></p></form>
+<form id="register-form" class="hidden"><label>Name</label><input id="reg-name" required minlength="2"><label>Email</label><input id="reg-email" type="email" required><label>Password (10+ characters)</label><input id="reg-password" type="password" minlength="10" required><button class="btn primary full">Create reporter account →</button><p id="reg-msg" class="msg"></p></form>
+<div class="demo"><b>Local demo accounts</b><br>Analyst: analyst@scamgraph.local / Analyst@12345<br>Reporter: reporter@scamgraph.local / Reporter@12345</div></div>
+</section>
+<section id="workspace" class="hidden">
+<div class="heading"><div><p class="eyebrow">INVESTIGATION OVERVIEW</p><h1>Welcome, <span id="welcome"></span>.</h1><p class="muted">Review reports and explore documented indicator relationships.</p></div><span id="role" class="role"></span></div>
+<div id="stats" class="stats"><article class="card"><span>Total incidents</span><strong id="s-total">—</strong></article><article class="card"><span>Submitted</span><strong id="s-pending">—</strong></article><article class="card"><span>Unique indicators</span><strong id="s-indicators">—</strong></article><article class="card"><span>Shared indicators</span><strong id="s-shared">—</strong></article></div>
+<div class="grid"><section class="card"><div class="section-head"><div><p class="eyebrow">RELATIONSHIP EXPLORER</p><h2>Incident network</h2></div><button id="refresh" class="btn secondary">Refresh</button></div><div id="graph" class="graph">Loading graph…</div><p class="notice">Connections reflect exact shared indicators and require human review.</p></section>
+<section class="card"><div class="section-head"><div><p class="eyebrow">CASE REGISTER</p><h2>Incident reports</h2></div><button id="new-report" class="btn primary hidden">+ New report</button></div><input id="search" placeholder="Search incidents or indicators…"><div id="incidents" class="incidents">Loading…</div></section></div>
+<section id="report-panel" class="card hidden"><div class="section-head"><div><p class="eyebrow">NEW INCIDENT</p><h2>Report suspicious activity</h2></div><button id="close-report" class="btn quiet">Close</button></div><form id="report-form" class="form-grid"><div class="wide"><label>Report title</label><input id="r-title" required minlength="5" maxlength="140"></div><div><label>Category</label><select id="r-category"><option>phishing</option><option>payment_request</option><option>impersonation</option><option>investment</option><option>other</option></select></div><div><label>Source</label><select id="r-source"><option>sms</option><option>messaging</option><option>email</option><option>phone</option><option>social</option><option>web</option><option>other</option></select></div><div class="wide"><label>Description</label><textarea id="r-description" required minlength="10" maxlength="5000" rows="4" placeholder="Describe what happened. Never include passwords or OTPs."></textarea></div><div class="wide"><button class="btn primary">Submit report</button><span id="report-msg" class="msg"></span></div></form></section>
+<section id="detail" class="card hidden"><div class="section-head"><h2 id="detail-title">Incident</h2><button id="close-detail" class="btn quiet">Close</button></div><div id="detail-body"></div><form id="review-form" class="hidden"><label>Review note</label><textarea id="review-note" rows="2" maxlength="1000"></textarea><button class="btn primary" value="reviewed" name="decision">Mark reviewed</button> <button class="btn danger" value="rejected" name="decision">Reject report</button></form></section>
+<p class="footer">Academic prototype · Synthetic demo data · No official cybercrime database integration · No automated guilt determination.</p>
+</section>
+</main><div id="toast" class="toast" role="status"></div><script src="/static/app.js" defer></script>
+</body></html>

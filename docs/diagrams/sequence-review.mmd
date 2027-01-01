@@ -1,0 +1,14 @@
+sequenceDiagram
+  actor Analyst
+  participant UI as ScamGraph UI
+  participant API as FastAPI
+  participant DB as SQLite
+  Analyst->>UI: Open submitted incident
+  UI->>API: POST /api/incidents/{id}/review
+  API->>API: Verify session, CSRF and role
+  API->>DB: Read current incident status
+  DB-->>API: Submitted
+  API->>DB: Update status and write audit event
+  DB-->>API: Commit
+  API-->>UI: Review saved
+  UI-->>Analyst: Updated status
