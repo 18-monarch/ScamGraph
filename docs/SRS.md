@@ -134,7 +134,7 @@ The product supports reporter registration and authentication, incident submissi
 
 Client: current Chrome, Edge, Firefox or Safari with JavaScript enabled; desktop or mobile browser; internet connection. Minimum responsive width target: 360 CSS pixels.
 
-Server: Python 3.10+, FastAPI, Pydantic 2, Uvicorn, SQLite for local development, PostgreSQL via Psycopg 3 for hosted deployment. Hosted demonstration target: Render web service in Singapore and Neon PostgreSQL in AWS Singapore.
+Server: Python 3.10+, FastAPI, Pydantic 2, Uvicorn, SQLite for local development, PostgreSQL via Psycopg 3 for hosted deployment. Hosted demonstration target: Vercel FastAPI runtime in Singapore (sin1) and Neon PostgreSQL in AWS ap-southeast-1.
 
 ## 2.8 Design and Implementation Constraints
 
@@ -155,7 +155,7 @@ Deliverables include the repository README, Windows and macOS/Linux run instruct
 
 ## 2.10 Assumptions and Dependencies
 
-Reports are supplied as text. Extraction may miss obfuscated or image-only indicators. Exact matching is explainable but may yield false associations. Analysts must corroborate evidence independently. A connected Render account and a dedicated Neon database are assumed for deployment. The free web service may sleep after inactivity. No government or financial institution integration is assumed.
+Reports are supplied as text. Extraction may miss obfuscated or image-only indicators. Exact matching is explainable but may yield false associations. Analysts must corroborate evidence independently. A connected Vercel account and a dedicated Neon database are assumed for deployment. Serverless runtimes and free-tier database compute may have cold starts or quota limits. No government or financial institution integration is assumed.
 
 ---
 
@@ -185,7 +185,7 @@ No specialised hardware is required. The client is a standard computer or mobile
 | API–database | Psycopg 3 / SQLite driver | Persistent data access |
 | Frontend | HTML, CSS, JavaScript | Browser workspace |
 | API schema | FastAPI OpenAPI | API contract and interactive documentation |
-| Hosting | Render | Build, runtime, health checks and logs |
+| Hosting | Vercel | Build, serverless runtime, deployment and logs |
 | Hosted database | Neon PostgreSQL | Persistent hosted records |
 
 No third-party fraud feed, payment processor, SMS service or email delivery service is required for the MVP.
@@ -379,7 +379,7 @@ These are MVP targets to be measured on the agreed demonstration environment, no
 
 The database shall persist users, sessions, incidents, indicators, associations and audit events. It shall enforce unique email addresses and unique canonical indicators by type and value. Foreign keys shall maintain referential integrity. Local development uses SQLite; hosted deployment uses PostgreSQL.
 
-The MVP creates the schema on application startup. A versioned migration framework is a recommended future improvement before production use.
+Local development can create the schema on application startup. The hosted database schema is provisioned separately, and the Vercel runtime uses a restricted DML role. A versioned migration framework is a recommended future improvement before operational use.
 
 ## 6.2 Deployment and Operations Requirements
 
@@ -389,7 +389,7 @@ The MVP creates the schema on application startup. A versioned migration framewo
 - Enable secure cookies in hosted HTTPS deployment.
 - Use unique hosted analyst credentials; do not use default local demo credentials publicly.
 - Verify build, service health, DB connectivity, login, report creation, graph, review and CSV export after deployment.
-- Free hosting is a demonstration tier with idle spin-down and quotas, not an availability commitment.
+- The Vercel and Neon free-tier demonstration is subject to provider quotas, cold starts and platform limits; it is not an availability commitment.
 
 ## 6.3 Legal, Privacy and Data Governance
 
