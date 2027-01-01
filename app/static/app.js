@@ -108,6 +108,7 @@ function showAuth() {
   $("#workspace").classList.add("hidden");
   $("#login-password").value = "";
   $("#login-msg").textContent = "";
+  $("#login-msg").style.color = "";
   $("#reg-msg").textContent = "";
   switchAuthTab("login");
 }
@@ -332,7 +333,7 @@ function renderGraph(selector, expanded = false) {
   const visibleIds = new Set([...incidents, ...indicators].map((node) => node.id));
   const points = new Map();
   const spaced = (items, x) => items.forEach((node, index) => {
-    const y = items.length === 1 ? height / 2 : 38 + index * ((height - 76) / (items.length - 1));
+    const y = items.length === 1 ? height / 2 : 45 + index * ((height - 90) / (items.length - 1));
     points.set(node.id, { x, y });
   });
   spaced(incidents, 190);
@@ -572,6 +573,7 @@ $("#login-form").addEventListener("submit", async (event) => {
   const button = event.submitter;
   button.disabled = true;
   $("#login-msg").textContent = "";
+  $("#login-msg").style.color = "";
   try {
     const payload = await api("/api/auth/login", {
       method: "POST",
