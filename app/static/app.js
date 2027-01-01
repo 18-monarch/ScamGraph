@@ -619,17 +619,24 @@ $("#register-form").addEventListener("submit", async (event) => {
   }
 });
 
-$("#logout").addEventListener("click", async () => {
+async function signOut() {
+  const buttons = [$("#logout"), $("#mobile-logout")].filter(Boolean);
+  buttons.forEach((button) => { button.disabled = true; });
   try {
     await api("/api/auth/logout", { method: "POST" });
   } catch {
     // Local UI is reset even if the session has already expired server-side.
+  } finally {
+    buttons.forEach((button) => { button.disabled = false; });
   }
   closeIncidentDrawer();
   closeReportModal();
   showAuth();
   toast("You have signed out.");
-});
+}
+
+$("#logout").addEventListener("click", signOut);
+$("#mobile-logout").addEventListener("click", signOut);
 
 // Navigation and workspace controls
 $$("[data-view]").forEach((button) => button.addEventListener("click", () => switchView(button.dataset.view)));
