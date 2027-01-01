@@ -151,7 +151,6 @@ def create_app(db_path: str | Path | None = None, seed_demo: bool | None = None)
     @app.post("/api/incidents", status_code=201)
     def create_incident(payload: IncidentCreate, user=Depends(current_user)):
         found: dict[tuple[str, str], tuple[str, str, str]] = {}
-        manual = set()
         for item in extract_indicators(payload.title + " " + payload.description):
             canonical = normalize_indicator(item["type"], item["value"])
             found[(item["type"], canonical)] = (item["type"], item["value"], "extracted")
@@ -164,7 +163,6 @@ def create_app(db_path: str | Path | None = None, seed_demo: bool | None = None)
             except ValueError as exc:
                 raise HTTPException(422, str(exc)) from exc
             found[(kind, canonical)] = (kind, item.value, "manual")
-            manual.add((kind, canonical))
         if not found:
             raise HTTPException(422, "Add at least one valid indicator or include one in the description")
         created = now_iso()
