@@ -1,0 +1,1 @@
+"""ScamGraph application package."""
