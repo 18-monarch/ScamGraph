@@ -281,13 +281,16 @@ def create_app(db_path: str | Path | None = None, seed_demo: bool | None = None)
 
 
 def seed_demo_data(db: Database) -> None:
+    """Seed fictional cases once; credentials are configurable for hosted demo setup."""
     if db.one("SELECT id FROM users LIMIT 1"):
         return
     now = now_iso()
-    analyst_id = db.insert_id("INSERT INTO users(name,email,password_hash,role,created_at) VALUES(?,?,?,?,?)",
-        ("Demo Analyst", "analyst@scamgraph.local", hash_password("Analyst@12345"), "analyst", now))
-    reporter_id = db.insert_id("INSERT INTO users(name,email,password_hash,role,created_at) VALUES(?,?,?,?,?)",
-        ("Demo Reporter", "reporter@scamgraph.local", hash_password("Reporter@12345"), "reporter", now))
+    analyst_email = os.getenv("SCAMGRAPH_DEMO_ANALYST_EMAIL", "analyst@scamgraph.local").strip().lower()
+    analyst_password = os.getenv("SCAMGRAPH_DEMO_ANALYST_PASSWORD", "Analyst@12345")
+    analyst_id = db.insert_id(
+        "INSERT INTO users(name,email,password_hash,role,created_at) VALUES(?,?,?,?,?)",
+        ("ScamGraph Analyst", analyst_email, hash_password(analyst_password), "analyst", now),
+    )
     samples = [
         ("Suspicious parcel fee message", "Parcel message asks recipient to visit https://parcel-check.example/verify. Contact: +919876543210", "phishing", "sms"),
         ("Unexpected verification link", "Unsolicited text references parcel-check.example/verify and +919876543210.", "phishing", "messaging"),
@@ -296,16 +299,22 @@ def seed_demo_data(db: Database) -> None:
         ("Unrelated investment promotion", "Unknown promoter shares https://market-bonus.example/join.", "investment", "social"),
     ]
     for title, description, category, channel in samples:
-        iid = db.insert_id("INSERT INTO incidents(title,description,category,source_channel,reporter_id,created_at) VALUES(?,?,?,?,?,?)",
-                         (title, description, category, channel, reporter_id, now))
+        incident_id = db.insert_id(
+            "INSERT INTO incidents(title,description,category,source_channel,reporter_id,created_at) VALUES(?,?,?,?,?,?)",
+            (title, description, category, channel, analyst_id, now),
+        )
         for item in extract_indicators(description):
             canonical = normalize_indicator(item["type"], item["value"])
-            db.execute("INSERT INTO indicators(kind,normalized_value,display_value,first_seen_at) VALUES(?,?,?,?) ON CONFLICT DO NOTHING",
-                       (item["type"], canonical, item["value"], now))
-            entity = db.one("SELECT id FROM indicators WHERE kind=? AND normalized_value=?", (item["type"], canonical))
-            db.execute("INSERT INTO incident_indicators(incident_id,indicator_id,source) VALUES(?,?,?) ON CONFLICT DO NOTHING",
-                       (iid, entity["id"], "seed"))
+            db.execute(
+                "INSERT INTO indicators(kind,normalized_value,display_value,first_seen_at) VALUES(?,?,?,?) ON CONFLICT DO NOTHING",
+                (item["type"], canonical, item["value"], now),
+            )
+            entity = db.one(
+                "SELECT id FROM indicators WHERE kind=? AND normalized_value=?",
+                (item["type"], canonical),
+            )
+            db.execute(
+                "INSERT INTO incident_indicators(incident_id,indicator_id,source) VALUES(?,?,?) ON CONFLICT DO NOTHING",
+                (incident_id, entity["id"], "seed"),
+            )
     db.audit(analyst_id, None, "demo.seeded", {"sample_incidents": len(samples)}, now)
-
-
-app = create_app()
