@@ -28,3 +28,6 @@ def test_public_frontend_and_static_assets_are_served(tmp_path):
     assert "--cyan:" in stylesheet.text
     assert script.status_code == 200
     assert "refreshData" in script.text
+    assert 'id="mobile-logout"' in page.text
+    assert '$("#mobile-logout").addEventListener("click", signOut)' in script.text
+    assert ".mobile-logout{display:inline-flex}" in stylesheet.text
