@@ -143,7 +143,7 @@ def create_app(db_path: str | Path | None = None, seed_demo: bool | None = None)
         db.execute("INSERT INTO indicators(kind,normalized_value,display_value,first_seen_at) VALUES(?,?,?,?) ON CONFLICT DO NOTHING",
                    (kind, canonical, value.strip(), now_iso()))
         row = db.one("SELECT id FROM indicators WHERE kind=? AND normalized_value=?", (kind, canonical))
-        db.execute("INSERT OR IGNORE INTO incident_indicators(incident_id,indicator_id,source) VALUES(?,?,?) ON CONFLICT DO NOTHING",
+        db.execute("INSERT INTO incident_indicators(incident_id,indicator_id,source) VALUES(?,?,?) ON CONFLICT DO NOTHING",
                    (incident_id, row["id"], source))
 
     @app.post("/api/incidents", status_code=201)
@@ -300,10 +300,10 @@ def seed_demo_data(db: Database) -> None:
                          (title, description, category, channel, reporter_id, now))
         for item in extract_indicators(description):
             canonical = normalize_indicator(item["type"], item["value"])
-            db.execute("INSERT OR IGNORE INTO indicators(kind,normalized_value,display_value,first_seen_at) VALUES(?,?,?,?)",
+            db.execute("INSERT INTO indicators(kind,normalized_value,display_value,first_seen_at) VALUES(?,?,?,?) ON CONFLICT DO NOTHING",
                        (item["type"], canonical, item["value"], now))
             entity = db.one("SELECT id FROM indicators WHERE kind=? AND normalized_value=?", (item["type"], canonical))
-            db.execute("INSERT OR IGNORE INTO incident_indicators(incident_id,indicator_id,source) VALUES(?,?,?)",
+            db.execute("INSERT INTO incident_indicators(incident_id,indicator_id,source) VALUES(?,?,?) ON CONFLICT DO NOTHING",
                        (iid, entity["id"], "seed"))
     db.audit(analyst_id, None, "demo.seeded", {"sample_incidents": len(samples)}, now)
 
