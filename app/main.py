@@ -92,7 +92,7 @@ def create_app(db_path: str | Path | None = None, seed_demo: bool | None = None)
         email = payload.email.strip().lower()
         if db.one("SELECT id FROM users WHERE email=?", (email,)):
             raise HTTPException(409, "An account with this email already exists")
-        user_id = db.execute(
+        user_id = db.insert_id(
             "INSERT INTO users(name,email,password_hash,role,created_at) VALUES(?,?,?,?,?)",
             (payload.name.strip(), email, hash_password(payload.password), "reporter", now_iso()))
         return {"message": "Account created. Please sign in.", "user_id": user_id}
@@ -140,10 +140,10 @@ def create_app(db_path: str | Path | None = None, seed_demo: bool | None = None)
 
     def save_indicator(incident_id: int, kind: str, value: str, source: str) -> None:
         canonical = normalize_indicator(kind, value)
-        db.execute("INSERT OR IGNORE INTO indicators(kind,normalized_value,display_value,first_seen_at) VALUES(?,?,?,?)",
+        db.execute("INSERT INTO indicators(kind,normalized_value,display_value,first_seen_at) VALUES(?,?,?,?) ON CONFLICT DO NOTHING",
                    (kind, canonical, value.strip(), now_iso()))
         row = db.one("SELECT id FROM indicators WHERE kind=? AND normalized_value=?", (kind, canonical))
-        db.execute("INSERT OR IGNORE INTO incident_indicators(incident_id,indicator_id,source) VALUES(?,?,?)",
+        db.execute("INSERT OR IGNORE INTO incident_indicators(incident_id,indicator_id,source) VALUES(?,?,?) ON CONFLICT DO NOTHING",
                    (incident_id, row["id"], source))
 
     @app.post("/api/incidents", status_code=201)
@@ -166,7 +166,7 @@ def create_app(db_path: str | Path | None = None, seed_demo: bool | None = None)
         if not found:
             raise HTTPException(422, "Add at least one valid indicator or include one in the description")
         created = now_iso()
-        incident_id = db.execute(
+        incident_id = db.insert_id(
             "INSERT INTO incidents(title,description,category,source_channel,reporter_id,created_at) VALUES(?,?,?,?,?,?)",
             (payload.title.strip(), payload.description.strip(), payload.category.lower(),
              payload.source_channel.lower(), user["id"], created))
@@ -284,9 +284,9 @@ def seed_demo_data(db: Database) -> None:
     if db.one("SELECT id FROM users LIMIT 1"):
         return
     now = now_iso()
-    analyst_id = db.execute("INSERT INTO users(name,email,password_hash,role,created_at) VALUES(?,?,?,?,?)",
+    analyst_id = db.insert_id("INSERT INTO users(name,email,password_hash,role,created_at) VALUES(?,?,?,?,?)",
         ("Demo Analyst", "analyst@scamgraph.local", hash_password("Analyst@12345"), "analyst", now))
-    reporter_id = db.execute("INSERT INTO users(name,email,password_hash,role,created_at) VALUES(?,?,?,?,?)",
+    reporter_id = db.insert_id("INSERT INTO users(name,email,password_hash,role,created_at) VALUES(?,?,?,?,?)",
         ("Demo Reporter", "reporter@scamgraph.local", hash_password("Reporter@12345"), "reporter", now))
     samples = [
         ("Suspicious parcel fee message", "Parcel message asks recipient to visit https://parcel-check.example/verify. Contact: +919876543210", "phishing", "sms"),
@@ -296,7 +296,7 @@ def seed_demo_data(db: Database) -> None:
         ("Unrelated investment promotion", "Unknown promoter shares https://market-bonus.example/join.", "investment", "social"),
     ]
     for title, description, category, channel in samples:
-        iid = db.execute("INSERT INTO incidents(title,description,category,source_channel,reporter_id,created_at) VALUES(?,?,?,?,?,?)",
+        iid = db.insert_id("INSERT INTO incidents(title,description,category,source_channel,reporter_id,created_at) VALUES(?,?,?,?,?,?)",
                          (title, description, category, channel, reporter_id, now))
         for item in extract_indicators(description):
             canonical = normalize_indicator(item["type"], item["value"])
