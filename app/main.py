@@ -27,7 +27,9 @@ def now_iso() -> str:
 
 
 def create_app(db_path: str | Path | None = None, seed_demo: bool | None = None) -> FastAPI:
-    db = Database(db_path or os.getenv("SCAMGRAPH_DATABASE", "./data/scamgraph.db"))
+    database_path = db_path or os.getenv("SCAMGRAPH_DATABASE", "./data/scamgraph.db")
+    initialize_schema = os.getenv("SCAMGRAPH_AUTO_MIGRATE", "true").lower() == "true"
+    db = Database(database_path, initialize_schema=initialize_schema)
     app = FastAPI(title="ScamGraph API", version="1.0.0",
                   description="Explainable graph-based fraud incident relationship analysis")
     app.state.db = db
