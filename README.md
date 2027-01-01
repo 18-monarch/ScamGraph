@@ -35,7 +35,7 @@ Manual setup:
 
     python -m venv .venv
     python -m pip install -e ".[dev]"
-    SCAMGRAPH_SEED_DEMO=true python -m uvicorn app.main:app --reload
+    SCAMGRAPH_SEED_DEMO=true python -m uvicorn vercel_app:app --reload
 
 Open http://127.0.0.1:8000. Interactive API documentation is at http://127.0.0.1:8000/docs.
 
