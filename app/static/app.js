@@ -486,7 +486,7 @@ async function openIncident(id) {
       '<div class="detail-block"><div class="detail-label">EXTRACTED INDICATORS (' + (incident.indicators || []).length + ')</div><div class="detail-meta">' + indicators + "</div></div>" +
       '<div class="detail-block"><div class="detail-label">ANALYST REVIEW NOTE</div><div class="detail-note">' +
         escapeHtml(incident.review_note || "No review note has been recorded.") + "</div></div>" +
-      '<div class="detail-block"><div class="detail-label">EVIDENCE STANDARD</div><div class="detail-note">An indicator match is an investigative lead. It does not prove identity, ownership, intent or wrongdoing.</div></div>";
+      '<div class="detail-block"><div class="detail-label">EVIDENCE STANDARD</div><div class="detail-note">An indicator match is an investigative lead. It does not prove identity, ownership, intent or wrongdoing.</div></div>';
 
     const canReview = isAnalyst() && incident.status === "submitted";
     $("#review-form").classList.toggle("hidden", !canReview);
