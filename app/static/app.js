@@ -31,6 +31,16 @@ function toast(message) {
   window.__scamgraphToast = window.setTimeout(() => element.classList.remove("show"), 3200);
 }
 
+/**
+ * Resolve the form submitter consistently across pointer, keyboard and
+ * assistive-technology submissions. Review defaults to the non-destructive
+ * "mark reviewed" action when the browser omits SubmitEvent.submitter.
+ */
+function resolveSubmitButton(event, fallbackSelector = 'button[type="submit"], input[type="submit"]') {
+  const form = event.currentTarget;
+  return event.submitter || (form && form.querySelector(fallbackSelector)) || null;
+}
+
 function cookie(name) {
   const item = document.cookie.split(";").map((part) => part.trim()).find((part) => part.startsWith(name + "="));
   return item ? decodeURIComponent(item.slice(name.length + 1)) : "";
@@ -570,7 +580,8 @@ $$(".auth-tab").forEach((button) => button.addEventListener("click", () => switc
 
 $("#login-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const button = event.submitter;
+  const button = resolveSubmitButton(event);
+  if (!button) return;
   button.disabled = true;
   $("#login-msg").textContent = "";
   $("#login-msg").style.color = "";
@@ -593,7 +604,8 @@ $("#login-form").addEventListener("submit", async (event) => {
 
 $("#register-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const button = event.submitter;
+  const button = resolveSubmitButton(event);
+  if (!button) return;
   button.disabled = true;
   $("#reg-msg").textContent = "";
   try {
@@ -671,7 +683,8 @@ $("#incident-drawer").addEventListener("click", (event) => {
 
 $("#report-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const button = event.submitter;
+  const button = resolveSubmitButton(event);
+  if (!button) return;
   button.disabled = true;
   $("#report-msg").textContent = "";
   try {
@@ -698,9 +711,9 @@ $("#report-form").addEventListener("submit", async (event) => {
 
 $("#review-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const button = event.submitter;
+  const button = resolveSubmitButton(event, 'button[name="decision"][value="reviewed"]');
   const incidentId = state.selectedIncidentId;
-  if (!incidentId) return;
+  if (!incidentId || !button) return;
   button.disabled = true;
   try {
     await api("/api/incidents/" + encodeURIComponent(incidentId) + "/review", {
