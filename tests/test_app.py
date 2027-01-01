@@ -82,3 +82,27 @@ def test_duplicate_review_is_rejected(tmp_path):
     payload = {"decision": "reviewed", "note": "Reviewed"}
     assert client.post(f"/api/incidents/{incident_id}/review", json=payload, headers=headers).status_code == 200
     assert client.post(f"/api/incidents/{incident_id}/review", json=payload, headers=headers).status_code == 409
+
+
+def test_logout_invalidates_session(tmp_path):
+    client, headers = make_client(tmp_path)
+    assert login(client, headers).status_code == 200
+    assert client.get("/api/auth/me").status_code == 200
+    assert client.post("/api/auth/logout", headers=headers).status_code == 200
+    assert client.get("/api/auth/me").status_code == 401
+
+
+def test_analyst_can_get_bounded_neighbourhood(tmp_path):
+    client, headers = make_client(tmp_path)
+    assert login(client, headers).status_code == 200
+    incident_id = client.get("/api/incidents").json()["incidents"][0]["id"]
+    result = client.get("/api/graph/neighborhood/" + str(incident_id) + "?depth=2")
+    assert result.status_code == 200
+    assert any(node["id"] == "i:" + str(incident_id) for node in result.json()["nodes"])
+
+
+def test_registration_and_duplicate_email(tmp_path):
+    client, headers = make_client(tmp_path, seed=False)
+    payload = {"name": "New Reporter", "email": "new@example.com", "password": "StrongPass123"}
+    assert client.post("/api/auth/register", json=payload, headers=headers).status_code == 201
+    assert client.post("/api/auth/register", json=payload, headers=headers).status_code == 409
