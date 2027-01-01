@@ -79,3 +79,24 @@ Before handling real victims or operational investigations, add:
 - clear privacy notice and lawful data collection process;
 - source provenance and independent evidence verification;
 - a paid always-on hosting plan and a documented service-level objective, if required.
+
+
+## Current faculty-demo setup status (1 January 2027)
+
+- Neon project created: ScamGraph (sparkling-cherry-01020601), AWS Singapore, PostgreSQL 17, Free plan.
+- Default database: scamgraph; role: scamgraph_owner; branch: main.
+- Render Blueprint created: ScamGraph Faculty Demo (exs-dcrlhl942hec73atfc20).
+- Planned service: scamgraph-imj5, Free web service, Singapore region, branch main.
+- The first Blueprint sync is waiting for two manual secret values: SCAMGRAPH_DATABASE and SCAMGRAPH_DEMO_ANALYST_PASSWORD. No Render web service has been created until the sync is approved.
+
+### Complete the pending Render sync
+
+1. Open the Render Blueprint sync page supplied by the project owner.
+2. Open the Neon project in the Neon Console, select Connect, choose branch main, database scamgraph and role scamgraph_owner. Copy the PostgreSQL connection URI (prefer the pooled connection option if offered; retain sslmode=require).
+3. In the Render sync form, set SCAMGRAPH_DATABASE to that URI. Do not commit or share it in source control or chat.
+4. Set SCAMGRAPH_DEMO_ANALYST_PASSWORD to a unique strong password. The analyst email is already configured as analyst@scamgraph.demo.
+5. Review the service plan: one Free web service in Singapore. Approve the sync.
+6. After the first deploy is Live, open the app and test /api/health, analyst login, report submission, graph and review.
+7. Once synthetic seed data exists, set SCAMGRAPH_SEED_DEMO=false in the Render service environment and trigger a deploy. Existing database records remain.
+
+The Render service cannot be considered deployed or live until the above secrets are supplied and the first Blueprint sync is approved.
